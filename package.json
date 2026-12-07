@@ -229,7 +229,7 @@
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "axe-playwright": "^2.2.2",
-    "fallow": "2.91.0",
+    "fallow": "3.34.0",
     "husky": "9.1.7",
     "jscpd": "^4.2.4",
     "madge": "^8.0.0",
