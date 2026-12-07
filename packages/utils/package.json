@@ -43,7 +43,7 @@
     "typescript": "^6.0.3",
     "vitest": "^4.1.11",
     "@types/node": "^22.14.1",
-    "hono": "^4.7.7"
+    "hono": "^4.13.16"
   },
   "dependencies": {
     "@workspace/types": "workspace:^",
@@ -53,7 +53,7 @@
     "tailwind-merge": "^2.3.0"
   },
   "peerDependencies": {
-    "hono": "^4.7.7"
+    "hono": "^4.13.16"
   },
   "peerDependenciesMeta": {
     "hono": {

@@ -36,7 +36,7 @@
     "@workspace/ui": "workspace:*",
     "@workspace/utils": "workspace:*",
     "canvas-confetti": "^1.9.4",
-    "hono": "^4.7.7",
+    "hono": "^4.13.16",
     "i18next": "^24.2.3",
     "lucide-react": "^0.475.0",
     "qrcode.react": "^4.2.0",
