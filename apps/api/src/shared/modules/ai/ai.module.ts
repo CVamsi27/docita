@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AIService } from './ai.service';
 import { OpenaiService } from './openai.service';
+import { AiTracingService } from './ai-tracing.service';
 import { OcrExtractionService } from './ocr-extraction.service';
 import { ClinicalAiService } from './clinical-ai.service';
 import { AskAiService } from './ask-ai.service';
@@ -16,6 +17,7 @@ import { CacheModule } from '@nestjs/cache-manager';
   providers: [
     AIService,
     OpenaiService,
+    AiTracingService,
     OcrExtractionService,
     ClinicalAiService,
     AskAiService,

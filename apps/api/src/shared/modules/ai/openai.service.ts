@@ -11,6 +11,7 @@ import { AppConfigService } from '@/shared/modules/config/app-configuration.serv
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import OpenAI from 'openai';
+import { AiTracingService, type AiTraceUsage } from './ai-tracing.service';
 
 @Injectable()
 export class OpenaiService {
@@ -23,6 +24,7 @@ export class OpenaiService {
 
   constructor(
     private configService: AppConfigService,
+    private tracing: AiTracingService,
     @Optional() @Inject(CACHE_MANAGER) private cacheManager?: Cache,
   ) {
     const aiConfig = this.configService.getAiConfig();
@@ -118,34 +120,47 @@ export class OpenaiService {
     ) {
       const cacheKey = `${cacheKeyPrefix}:${Buffer.from(JSON.stringify(cacheKeyData)).toString('base64')}`;
       const cached = await this.cacheManager.get(cacheKey);
-      if (cached !== undefined && cached !== null) return cached as T;
+      if (cached !== undefined && cached !== null) {
+        await this.tracing.traceAiCacheHit('openai.chat.completions', {
+          model: this.modelType,
+          cached: true,
+        });
+        return cached as T;
+      }
     }
 
     if (!this.openai)
       throw new ServiceUnavailableException('OpenAI client not initialized');
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    const response = await Promise.race([
-      this.openai.chat.completions.create({
-        model: this.modelType,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature,
-        response_format: jsonMode ? { type: 'json_object' } : undefined,
-      }),
-      new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(
-          () => reject(new Error('OpenAI request timeout')),
-          this.requestTimeout,
-        );
-      }),
-    ]).finally(() => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-    });
+    const response = await this.tracing.traceAiCall(
+      'openai.chat.completions',
+      { model: this.modelType, temperature, jsonMode, cached: false },
+      async () => {
+        const completed = await Promise.race([
+          this.openai.chat.completions.create({
+            model: this.modelType,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
+            temperature,
+            response_format: jsonMode ? { type: 'json_object' } : undefined,
+          }),
+          new Promise<never>((_, reject) => {
+            timeoutId = setTimeout(
+              () => reject(new Error('OpenAI request timeout')),
+              this.requestTimeout,
+            );
+          }),
+        ]).finally(() => {
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+          }
+        });
+        return { value: completed, usage: toTraceUsage(completed.usage) };
+      },
+    );
 
     const content = response.choices?.[0]?.message?.content;
     if (!content)
@@ -176,4 +191,27 @@ export class OpenaiService {
 
     return result;
   }
+}
+
+/**
+ * Maps the provider token counters onto the trace attributes. Only counts are
+ * recorded — never the prompt or the response.
+ */
+function toTraceUsage(
+  usage:
+    | {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        total_tokens?: number;
+      }
+    | undefined,
+): AiTraceUsage | undefined {
+  if (!usage) return undefined;
+  const traced: AiTraceUsage = {};
+  if (usage.prompt_tokens !== undefined)
+    traced.inputTokens = usage.prompt_tokens;
+  if (usage.completion_tokens !== undefined)
+    traced.outputTokens = usage.completion_tokens;
+  if (usage.total_tokens !== undefined) traced.totalTokens = usage.total_tokens;
+  return traced;
 }

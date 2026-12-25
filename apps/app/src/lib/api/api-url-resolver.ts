@@ -15,7 +15,7 @@ const DEFAULT_API_URL = "/api/v1";
 const resolveAppApiUrl = resolveApiUrl;
 
 function resolvePublishedAppApiUrl(): string {
-  const configured = process.env["VITE_API_URL"] || DEFAULT_API_URL;
+  const configured = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
 
   if (typeof window !== "undefined") {
     const { hostname, origin } = window.location;

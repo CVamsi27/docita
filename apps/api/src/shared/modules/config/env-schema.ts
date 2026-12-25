@@ -159,6 +159,10 @@ export const EnvSchema = z.object({
   // cross-border PHI transfer that cannot be de-identified. OFF by default —
   // local OCR is used instead. Enable only with consent-notice disclosure.
   AI_CLOUD_OCR_ENABLED: z.coerce.boolean().default(false),
+  // OpenTelemetry: when set, AI calls emit metadata-only spans (model, token
+  // counts, latency, status). Prompts, responses and patient data are never
+  // recorded. Unset ⇒ no exporter runs and tracing stays off.
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
   TENANT_RATE_LIMIT_DEFAULT_RPS: z.coerce.number().int().positive().default(50),
   TENANT_RATE_LIMIT_DEFAULT_RPM: z.coerce
     .number()

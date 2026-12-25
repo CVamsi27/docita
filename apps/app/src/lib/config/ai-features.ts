@@ -8,8 +8,7 @@ import { Feature } from "@workspace/types";
  * setting `VITE_AI_ENABLED=true` (and the backend flag) once AI
  * processing is disclosed in the consent notice.
  */
-export const AI_FEATURES_ENABLED =
-  process.env.VITE_AI_ENABLED === "true";
+export const AI_FEATURES_ENABLED = import.meta.env.VITE_AI_ENABLED === "true";
 
 /**
  * Features that depend on external AI. When {@link AI_FEATURES_ENABLED} is
