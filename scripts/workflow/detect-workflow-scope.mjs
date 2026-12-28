@@ -38,13 +38,14 @@ const repoRoot = process.cwd();
 const { baseSha, headSha } = resolveRange(event, repoRoot);
 const changedFiles = execFileSync(
   "git",
-  ["diff", "--name-only", baseSha, headSha],
+  // A move can affect both apps. Preserve the old path and avoid Git's path quoting.
+  ["diff", "--no-renames", "--name-only", "-z", baseSha, headSha, "--"],
   {
     cwd: repoRoot,
     encoding: "utf8",
   },
 )
-  .split(/\r?\n/)
+  .split("\0")
   .filter(Boolean);
 
 const detectedOutputs =

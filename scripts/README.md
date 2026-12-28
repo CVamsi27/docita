@@ -11,3 +11,5 @@
 | `scripts/lib/` | Shared helpers for other scripts |
 
 Add new guardrails under `checks/` and register them in `scripts/workflow/detect-workflow-scope.mjs` when they should run on PRs.
+
+The CI and deployment scope detector counts a move as a deletion and an addition. Both applications are checked when a file moves between them. Run `pnpm exec node --test scripts/checks/production-branch-scope.test.mjs` to exercise the detector on synthetic Git trees.
