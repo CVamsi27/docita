@@ -322,9 +322,7 @@
       "fast-copy": "^3.1.0"
     },
     "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-vfj7-8cjw-p6xm"
-      ],
+      "ignoreGhsas": [],
       "ignoreCves": []
     },
     "ignoredBuiltDependencies": [],
