@@ -1,4 +1,2 @@
-[[IgnoredVulns]]
-id = "GHSA-vfj7-8cjw-p6xm"
-ignoreUntil = 2026-11-12
-reason = "braces 3.0.3 has no patched release as of 2026-10-12. Reachable only through development glob/test/lint tooling using trusted repository patterns, not API or worker production dependencies. Owner: repository maintainers. Recheck upstream before 2026-11-12; see docs/compliance/SECURITY_ALLOWLIST.md."
+# No active exceptions. Keep this list aligned with pnpm auditConfig.
+IgnoredVulns = []
